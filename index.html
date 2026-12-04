@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>My Home</title>
+    <style>
+        body { background: #111; color: #fff; font-family: sans-serif; text-align: center; padding-top: 50px; }
+        .btn { 
+            display: inline-block; width: 200px; height: 120px; margin: 20px; 
+            background: #333; border-radius: 10px; line-height: 120px; 
+            font-size: 24px; text-decoration: none; color: white; cursor: pointer; 
+        }
+        .btn:hover { background: #555; }
+    </style>
+</head>
+<body>
+    <h1>Моя страница</h1>
+
+    <a class="btn" href="https://itvepg176.tv.zala.by/iptvepg/function/index.jsp">ZALA</a>
+
+    <div class="btn" onclick="launchApp('YouTube')">YouTube</div>
+
+    <a class="btn" href="http://192.168.1.2:8080">Мой сервер</a>
+
+    <script>
+        function launchApp(appName) {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "http://localhost:56789/apps/" + appName, true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    console.log("App launch request sent: " + xhr.status);
+                }
+            };
+            xhr.send();
+        }
+    </script>
+</body>
+</html>
