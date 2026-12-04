@@ -4,54 +4,151 @@
     <meta charset="utf-8">
     <title>My Home</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #0a0a0a; color: #fff; font-family: Arial, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-top: 60px; }
-        h1 { margin-bottom: 40px; font-size: 32px; color: #e0e0e0; }
-        .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; max-width: 900px; }
+        * {
+            margin: 0;
+            padding: 0;
+            -webkit-box-sizing: border-box;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 60px;
+        }
+        h1 {
+            margin-bottom: 40px;
+            font-size: 32px;
+            color: #e0e0e0;
+        }
+        .grid {
+            max-width: 900px;
+            margin: 0 auto;
+            font-size: 0; /* убирает пробелы между inline-block элементами */
+        }
         .btn {
-            display: flex; align-items: center; justify-content: center;
-            width: 220px; height: 130px;
-            background: #1e1e1e; border: 3px solid #333; border-radius: 16px;
-            font-size: 22px; font-weight: bold; color: #fff;
-            text-decoration: none; cursor: pointer;
-            transition: all 0.2s ease;
+            display: inline-block;
+            vertical-align: middle;
+            width: 220px;
+            height: 130px;
+            line-height: 124px; /* высота 130px минус верхний и нижний border по 3px для вертикального центрирования текста */
+            margin: 15px;
+            background: #1e1e1e;
+            border: 3px solid #333;
+            -webkit-border-radius: 16px;
+            border-radius: 16px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
             outline: none;
+            -webkit-transition: all 0.2s ease;
+            transition: all 0.2s ease;
         }
         .btn:hover, .btn:focus {
             background: #2a2a2a;
             border-color: #00a8ff;
+            -webkit-box-shadow: 0 0 20px rgba(0, 168, 255, 0.4);
             box-shadow: 0 0 20px rgba(0, 168, 255, 0.4);
+            -webkit-transform: scale(1.05);
             transform: scale(1.05);
         }
-        .btn.youtube { background: #cc0000; border-color: #ff0000; }
-        .btn.youtube:hover, .btn.youtube:focus { background: #e60000; border-color: #ff4444; box-shadow: 0 0 20px rgba(255, 0, 0, 0.5); }
-        .btn.engineer { background: #2d2d2d; border-color: #555; }
-        .btn.engineer:hover, .btn.engineer:focus { border-color: #ffaa00; box-shadow: 0 0 20px rgba(255, 170, 0, 0.4); }
+        .btn.youtube {
+            background: #cc0000;
+            border-color: #ff0000;
+        }
+        .btn.youtube:hover, .btn.youtube:focus {
+            background: #e60000;
+            border-color: #ff4444;
+            -webkit-box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+        .btn.engineer {
+            background: #2d2d2d;
+            border-color: #555;
+        }
+        .btn.engineer:hover, .btn.engineer:focus {
+            border-color: #ffaa00;
+            -webkit-box-shadow: 0 0 20px rgba(255, 170, 0, 0.4);
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.4);
+        }
     </style>
 </head>
 <body>
     <h1>My Home</h1>
     <div class="grid">
         <a class="btn" href="http://SlaveEas.tv.zala.by:8080/iptvepg/platform/index.jsp" tabindex="1">ZALA</a>
-        <a class="btn youtube" href="javascript:void(0)" onclick="launchYouTube()" tabindex="2">YouTube</a>
+        <a class="btn youtube" href="javascript:void(0);" onclick="launchYouTube(); return false;" tabindex="2">YouTube</a>
         <a class="btn engineer" href="https://itvepg176.tv.zala.by/iptvepg/function/index.jsp" tabindex="3">Engineer</a>
         <a class="btn" href="http://192.168.1.2:8080" tabindex="4">My Server</a>
     </div>
+
     <script>
         function launchYouTube() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("POST", "http://localhost:56789/apps/YouTube", true);
-            xhr.send();
+            try {
+                var xhr = new XMLHttpRequest();
+                xhr.open("POST", "http://localhost:56789/apps/YouTube", true);
+                xhr.setRequestHeader("Content-Type", "text/plain; charset=utf-8");
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === 4) {
+                        // Если локальный DIAL-сервис недоступен (статус не 200/201), открываем TV-версию напрямую
+                        if (xhr.status !== 200 && xhr.status !== 201) {
+                            window.location.href = "https://www.youtube.com/tv";
+                        }
+                    }
+                };
+                xhr.send("");
+            } catch (e) {
+                window.location.href = "https://www.youtube.com/tv";
+            }
         }
+
+        function activateButton(btn) {
+            if (!btn) return;
+            if (btn.className.indexOf("youtube") !== -1) {
+                launchYouTube();
+            } else {
+                var target = btn.getAttribute("href");
+                if (target && target.indexOf("javascript:") !== 0) {
+                    window.location.href = target;
+                }
+            }
+        }
+
         document.addEventListener("keydown", function(e) {
+            var code = e.keyCode || e.which;
             var btns = document.querySelectorAll(".btn");
+            if (!btns.length) return;
+
             var idx = Array.prototype.indexOf.call(btns, document.activeElement);
-            if (idx === -1) { btns[0].focus(); return; }
-            if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); btns[(idx + 1) % btns.length].focus(); }
-            if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); btns[(idx - 1 + btns.length) % btns.length].focus(); }
-            if (e.key === "Enter" || e.key === "OK") { e.preventDefault(); btns[idx].click(); }
-        });
-        window.onload = function() { document.querySelector(".btn").focus(); };
+            if (idx === -1) {
+                btns[0].focus();
+                return;
+            }
+
+            // 39: Right, 40: Down
+            if (code === 39 || code === 40) {
+                e.preventDefault();
+                btns[(idx + 1) % btns.length].focus();
+            }
+            // 37: Left, 38: Up
+            else if (code === 37 || code === 38) {
+                e.preventDefault();
+                btns[(idx - 1 + btns.length) % btns.length].focus();
+            }
+            // 13: Enter / OK
+            else if (code === 13) {
+                e.preventDefault();
+                activateButton(btns[idx]);
+            }
+        }, false);
+
+        window.onload = function() {
+            var firstBtn = document.querySelector(".btn");
+            if (firstBtn) firstBtn.focus();
+        };
     </script>
 </body>
 </html>
